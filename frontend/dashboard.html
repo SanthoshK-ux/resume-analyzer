@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — ResumeAI</title>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="fas fa-brain"></i></div>
+    <span>ResumeAI</span>
+    <button class="sidebar-close" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebarAvatar">U</div>
+    <div class="user-info">
+      <span class="user-name" id="sidebarName">User</span>
+      <span class="user-role">Job Seeker</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-link active" data-section="upload" onclick="showSection('upload', this)">
+      <i class="fas fa-upload"></i><span>Upload Resume</span>
+    </a>
+    <a class="nav-link" data-section="results" onclick="showSection('results', this)">
+      <i class="fas fa-chart-pie"></i><span>Results</span>
+      <span class="nav-badge hidden" id="resultsBadge">New</span>
+    </a>
+    <a class="nav-link" data-section="skills" onclick="showSection('skills', this)">
+      <i class="fas fa-layer-group"></i><span>Skills Analysis</span>
+    </a>
+    <a class="nav-link" data-section="interview" onclick="showSection('interview', this)">
+      <i class="fas fa-comments"></i><span>Interview Prep</span>
+    </a>
+    <a class="nav-link" data-section="feedback" onclick="showSection('feedback', this)">
+      <i class="fas fa-robot"></i><span>AI Feedback</span>
+    </a>
+    <div class="nav-section-label">Account</div>
+    <a class="nav-link" data-section="history" onclick="showSection('history', this)">
+      <i class="fas fa-history"></i><span>History</span>
+    </a>
+    <a class="nav-link logout-link" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="api-status" id="apiStatus">
+      <span class="status-dot"></span>
+      <span>API Connected</span>
+    </div>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ── MAIN ── -->
+<main class="main-wrap">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="breadcrumb">
+        <span id="pageTitle">Upload Resume</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <div class="topbar-avatar" id="topbarAvatar">U</div>
+        <span id="topbarName">User</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ UPLOAD SECTION ══ -->
+  <section class="dash-section active" id="upload-section">
+    <div class="section-title">
+      <h2><i class="fas fa-upload"></i> Upload & Analyse Resume</h2>
+      <p>Upload your resume and optionally add a job description for deeper analysis.</p>
+    </div>
+
+    <div class="upload-layout">
+      <!-- Drop Zone -->
+      <div class="upload-card">
+        <div class="drop-zone" id="dropZone"
+             ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+          <div class="drop-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+          <h3>Drag & Drop Your Resume</h3>
+          <p>PDF or DOCX • Max 5MB</p>
+          <label class="btn-browse" for="resumeInput">
+            <i class="fas fa-folder-open"></i> Browse File
+          </label>
+          <input type="file" id="resumeInput" accept=".pdf,.docx" hidden onchange="onFileSelect(event)"/>
+        </div>
+
+        <!-- File Info -->
+        <div class="file-info-bar hidden" id="fileInfoBar">
+          <div class="file-icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="file-details">
+            <span class="file-name" id="selectedFileName">—</span>
+            <span class="file-size" id="selectedFileSize">—</span>
+          </div>
+          <button class="remove-file" onclick="removeFile()" title="Remove">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- JD Box -->
+        <div class="jd-box">
+          <div class="jd-label">
+            <i class="fas fa-briefcase"></i>
+            <span>Job Description <span class="optional">(optional — for match score)</span></span>
+          </div>
+          <textarea id="jdText" rows="7"
+            placeholder="Paste the job description here to get job match percentage, skill gap analysis, and tailored feedback..."></textarea>
+          <div class="jd-char-count"><span id="jdCharCount">0</span> / 3000 chars</div>
+        </div>
+
+        <!-- Analyse Button -->
+        <button class="btn-analyse" id="analyseBtn" onclick="analyseResume()">
+          <i class="fas fa-magic"></i> Analyse Resume
+        </button>
+
+        <!-- Progress -->
+        <div class="progress-section hidden" id="progressSection">
+          <div class="progress-steps">
+            <div class="p-step active" id="pStep1"><i class="fas fa-file-alt"></i><span>Parsing</span></div>
+            <div class="p-step" id="pStep2"><i class="fas fa-brain"></i><span>AI Analysis</span></div>
+            <div class="p-step" id="pStep3"><i class="fas fa-chart-bar"></i><span>Scoring</span></div>
+            <div class="p-step" id="pStep4"><i class="fas fa-check"></i><span>Done</span></div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <p class="progress-msg" id="progressMsg">Starting analysis...</p>
+        </div>
+      </div>
+
+      <!-- Tips Card -->
+      <div class="tips-card">
+        <h3><i class="fas fa-lightbulb"></i> Resume Tips</h3>
+        <ul class="tips-list">
+          <li><i class="fas fa-check"></i> Use standard section headings (Experience, Education, Skills)</li>
+          <li><i class="fas fa-check"></i> Include quantified achievements (e.g., "Improved performance by 30%")</li>
+          <li><i class="fas fa-check"></i> Add LinkedIn and GitHub profile links</li>
+          <li><i class="fas fa-check"></i> Use action verbs (Built, Developed, Led, Optimised)</li>
+          <li><i class="fas fa-check"></i> Keep to 1-2 pages maximum</li>
+          <li><i class="fas fa-check"></i> Include relevant keywords from job descriptions</li>
+          <li><i class="fas fa-check"></i> Avoid tables, images, and special characters in PDF</li>
+        </ul>
+        <div class="ats-info">
+          <h4>What is ATS?</h4>
+          <p>Applicant Tracking Systems automatically filter resumes before a human sees them. A score above 75 gives you the best chance of passing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ RESULTS SECTION ══ -->
+  <section class="dash-section hidden" id="results-section">
+    <div class="section-title">
+      <h2><i class="fas fa-chart-pie"></i> Analysis Results</h2>
+      <p>Your complete resume analysis is ready.</p>
+    </div>
+
+    <!-- Score Cards -->
+    <div class="score-cards">
+      <div class="score-card ats-card">
+        <div class="score-card-icon"><i class="fas fa-robot"></i></div>
+        <div class="score-card-body">
+          <span class="score-card-label">ATS Score</span>
+          <span class="score-card-value" id="atsScoreVal">—</span>
+          <span class="score-card-desc" id="atsScoreDesc">Upload a resume to see</span>
+        </div>
+        <div class="score-card-ring">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(108,99,255,0.15)" stroke-width="6"/>
+            <circle id="atsRing" cx="40" cy="40" r="32" fill="none" stroke="#6c63ff" stroke-width="6"
+                    stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round"
+                    transform="rotate(-90 40 40)" style="transition:stroke-dashoffset 1.2s ease"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="score-card match-card">
+        <div class="score-card-icon"><i class="fas fa-crosshairs"></i></div>
+        <div class="score-card-body">
+          <span class="score-card-label">Job Match</span>
+          <span class="score-card-value" id="matchScoreVal">—</span>
+          <span class="score-card-desc" id="matchScoreDesc">Add JD for match score</span>
+        </div>
+        <div class="score-card-ring">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(74,222,128,0.15)" stroke-width="6"/>
+            <circle id="matchRing" cx="40" cy="40" r="32" fill="none" stroke="#4ade80" stroke-width="6"
+                    stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round"
+                    transform="rotate(-90 40 40)" style="transition:stroke-dashoffset 1.2s ease"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="score-card info-card">
+        <div class="score-card-icon"><i class="fas fa-user-circle"></i></div>
+        <div class="score-card-body">
+          <span class="score-card-label">Resume Info</span>
+          <ul class="resume-info-list" id="resumeInfoList">
+            <li><i class="fas fa-user"></i><span id="ri-name">—</span></li>
+            <li><i class="fas fa-envelope"></i><span id="ri-email">—</span></li>
+            <li><i class="fas fa-phone"></i><span id="ri-phone">—</span></li>
+            <li><i class="fas fa-graduation-cap"></i><span id="ri-edu">—</span></li>
+            <li><i class="fas fa-briefcase"></i><span id="ri-exp">—</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="score-card actions-card">
+        <div class="score-card-icon"><i class="fas fa-download"></i></div>
+        <div class="score-card-body">
+          <span class="score-card-label">Actions</span>
+          <div class="action-buttons">
+            <button class="action-btn primary" onclick="downloadReport()">
+              <i class="fas fa-file-pdf"></i> Download PDF Report
+            </button>
+            <button class="action-btn secondary" onclick="showSection('skills', null)">
+              <i class="fas fa-layer-group"></i> View Skills
+            </button>
+            <button class="action-btn secondary" onclick="showSection('interview', null)">
+              <i class="fas fa-comments"></i> Interview Prep
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h3><i class="fas fa-chart-doughnut"></i> Score Breakdown</h3>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="scoreChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h3><i class="fas fa-chart-bar"></i> Skills Overview</h3>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="skillsChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h3><i class="fas fa-chart-radar"></i> ATS Criteria</h3>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="criteriaChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SKILLS SECTION ══ -->
+  <section class="dash-section hidden" id="skills-section">
+    <div class="section-title">
+      <h2><i class="fas fa-layer-group"></i> Skills Analysis</h2>
+      <p>See exactly where you stand against the job requirements.</p>
+    </div>
+    <div class="skills-layout">
+      <div class="skills-card matched-card">
+        <div class="skills-card-header green">
+          <i class="fas fa-check-circle"></i>
+          <h3>Matched Skills</h3>
+          <span class="skills-count" id="matchedCount">0</span>
+        </div>
+        <div class="skills-tag-container" id="matchedSkillsList">
+          <p class="no-data-text">Analyse a resume to see matched skills.</p>
+        </div>
+      </div>
+      <div class="skills-card missing-card">
+        <div class="skills-card-header red">
+          <i class="fas fa-times-circle"></i>
+          <h3>Missing Skills</h3>
+          <span class="skills-count" id="missingCount">0</span>
+        </div>
+        <div class="skills-tag-container" id="missingSkillsList">
+          <p class="no-data-text">Analyse a resume to see missing skills.</p>
+        </div>
+      </div>
+      <div class="skills-card reco-card">
+        <div class="skills-card-header orange">
+          <i class="fas fa-graduation-cap"></i>
+          <h3>Learning Recommendations</h3>
+        </div>
+        <ul class="reco-list" id="recoList">
+          <li class="no-data-text">Recommendations will appear after analysis.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ INTERVIEW SECTION ══ -->
+  <section class="dash-section hidden" id="interview-section">
+    <div class="section-title">
+      <h2><i class="fas fa-comments"></i> Interview Preparation</h2>
+      <p>AI-generated interview questions tailored to your resume and target role.</p>
+    </div>
+    <div class="interview-layout">
+      <div class="interview-card">
+        <div class="interview-header">
+          <div class="interview-icon"><i class="fas fa-robot"></i></div>
+          <div>
+            <h3>AI Interview Coach</h3>
+            <p>Practice these questions based on your resume</p>
+          </div>
+        </div>
+        <div id="questionsList" class="questions-list">
+          <div class="empty-state">
+            <i class="fas fa-comments"></i>
+            <p>Analyse your resume to generate personalised interview questions.</p>
+          </div>
+        </div>
+      </div>
+      <div class="interview-tips-card">
+        <h3><i class="fas fa-lightbulb"></i> Interview Tips</h3>
+        <ul>
+          <li><i class="fas fa-star"></i> Use the STAR method (Situation, Task, Action, Result)</li>
+          <li><i class="fas fa-star"></i> Research the company thoroughly beforehand</li>
+          <li><i class="fas fa-star"></i> Prepare 3-5 questions to ask the interviewer</li>
+          <li><i class="fas fa-star"></i> Practice answering out loud, not just in your head</li>
+          <li><i class="fas fa-star"></i> Quantify achievements wherever possible</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FEEDBACK SECTION ══ -->
+  <section class="dash-section hidden" id="feedback-section">
+    <div class="section-title">
+      <h2><i class="fas fa-robot"></i> AI Feedback</h2>
+      <p>Detailed improvement suggestions powered by Google Gemini AI.</p>
+    </div>
+    <div class="feedback-card" id="feedbackContent">
+      <div class="empty-state">
+        <i class="fas fa-robot"></i>
+        <p>Analyse your resume to receive detailed AI feedback.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ HISTORY SECTION ══ -->
+  <section class="dash-section hidden" id="history-section">
+    <div class="section-title">
+      <h2><i class="fas fa-history"></i> Analysis History</h2>
+      <p>All your previous resume analyses.</p>
+    </div>
+    <div class="history-card">
+      <div class="history-toolbar">
+        <span class="history-count"><span id="historyCount">0</span> analyses</span>
+        <button class="btn-clear" onclick="clearHistory()"><i class="fas fa-trash"></i> Clear History</button>
+      </div>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>File Name</th>
+              <th>ATS Score</th>
+              <th>Job Match</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="6" class="empty-row">No analysis history yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg">Success!</span>
+</div>
+
+<script src="js/upload.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

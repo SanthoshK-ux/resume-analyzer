@@ -1,0 +1,79 @@
+# ═══════════════════════════════════════════════════
+#  AI Resume Analyzer — .gitignore
+# ═══════════════════════════════════════════════════
+
+# ── SECRETS & CONFIG (NEVER commit these) ──────────
+backend/.env
+.env
+*.env
+
+# ── PYTHON VIRTUAL ENVIRONMENTS ────────────────────
+venv/
+.venv/
+backend/venv/
+env/
+ENV/
+*.venv
+
+# ── PYTHON CACHE & COMPILED FILES ──────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.pycache
+
+# ── USER UPLOADED RESUMES (personal data) ──────────
+uploads/
+!uploads/.gitkeep
+
+# ── GENERATED PDF REPORTS ──────────────────────────
+reports/
+!reports/.gitkeep
+
+# ── AI MODEL CACHE (large files) ───────────────────
+ai_models/
+*.bin
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# ── DATABASE FILES ──────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── LOGS ───────────────────────────────────────────
+*.log
+logs/
+
+# ── OS GENERATED ───────────────────────────────────
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# ── EDITOR / IDE ───────────────────────────────────
+.vscode/settings.json
+.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ── NODE (if frontend ever gets a build step) ──────
+node_modules/
+dist/
+build/
+
+# ── PYTEST / COVERAGE ──────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── MISC ───────────────────────────────────────────
+*.bak
+*.tmp
+*.orig
