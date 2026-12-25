@@ -29,8 +29,6 @@ class Config:
 
     # ── Request limits ────────────────────────────────────
     RATELIMIT_STORAGE_URI = os.getenv('RATELIMIT_STORAGE_URI', 'memory://')
-    if IS_PRODUCTION and not RATELIMIT_STORAGE_URI.startswith(('redis://', 'rediss://')):
-        raise RuntimeError('Configure RATELIMIT_STORAGE_URI with shared Redis for production.')
 
     # ── Database — SQLite (no setup needed) or MySQL if DATABASE_URL is set ──
     _db_url = os.getenv('DATABASE_URL', '')
