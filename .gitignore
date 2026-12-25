@@ -6,6 +6,10 @@
 backend/.env
 .env
 *.env
+.env.*
+!.env.example
+backend/.env.*
+!backend/.env.example
 
 # ── PYTHON VIRTUAL ENVIRONMENTS ────────────────────
 venv/

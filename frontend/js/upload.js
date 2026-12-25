@@ -5,19 +5,6 @@
 const API_BASE = '/api';   // Relative — no hardcoded localhost
 let selectedFile = null;
 
-/* ── Authenticated fetch — auto-redirects on 401 ── */
-async function authFetch(url, opts = {}) {
-  const token = localStorage.getItem('token');
-  opts.headers = { ...(opts.headers || {}), 'Authorization': `Bearer ${token}` };
-  const res = await fetch(url, opts);
-  if (res.status === 401) {
-    localStorage.clear();
-    window.location.href = '/login';
-    throw new Error('Session expired. Please log in again.');
-  }
-  return res;
-}
-
 /* ── Drag & Drop ── */
 function onDragOver(e) {
   e.preventDefault();
@@ -96,9 +83,6 @@ async function analyseResume() {
   if (!selectedFile) {
     showToast('Please upload a resume file first.', 'error'); return;
   }
-  const token = localStorage.getItem('token');
-  if (!token) { window.location.href = '/login'; return; }
-
   const jdText         = document.getElementById('jdText')?.value.trim() || '';
   const analyseBtn     = document.getElementById('analyseBtn');
   const progressSection = document.getElementById('progressSection');
@@ -204,7 +188,6 @@ function resetProgress() {
 
 /* ── Download PDF Report ── */
 async function downloadReport() {
-  const token = localStorage.getItem('token');
   if (!window.analysisResult?.result_id) {
     showToast('Analyse a resume first to download report.', 'error'); return;
   }
@@ -220,7 +203,7 @@ async function downloadReport() {
       const url  = URL.createObjectURL(blob);
       const a    = document.createElement('a');
       a.href = url;
-      a.download = `ResumeAI_Report_${Date.now()}.pdf`;
+      a.download = `Resume_ATS_Checker_Report_${Date.now()}.pdf`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

@@ -21,13 +21,13 @@ def generate_pdf_report(result, reports_folder):
 
     # Title
     title_style = ParagraphStyle('Title2', parent=styles['Title'],
-                                  textColor=colors.HexColor('#6c63ff'), fontSize=22)
-    story.append(Paragraph('AI Resume Analysis Report', title_style))
+                                  textColor=colors.HexColor('#2563eb'), fontSize=22)
+    story.append(Paragraph('Resume ATS Checker - Analysis Report', title_style))
     story.append(Paragraph(
         f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}",
         styles['Normal']))
     story.append(HRFlowable(width='100%', thickness=1,
-                             color=colors.HexColor('#6c63ff'), spaceAfter=12))
+                             color=colors.HexColor('#2563eb'), spaceAfter=12))
 
     # Scores
     story.append(Paragraph('Score Summary', styles['Heading2']))
@@ -44,7 +44,7 @@ def generate_pdf_report(result, reports_folder):
         ('ALIGN',      (0,0), (-1,-1), 'CENTER'),
         ('GRID',       (0,0), (-1,-1), 0.5, colors.grey),
         ('ROWBACKGROUNDS', (0,1), (-1,-1),
-         [colors.white, colors.HexColor('#f4f4ff')]),
+         [colors.white, colors.HexColor('#eff6ff')]),
     ]))
     story.append(tbl)
     story.append(Spacer(1, 0.5*cm))

@@ -1,5 +1,5 @@
 -- ============================================================
--- AI Resume Analyzer — MySQL Schema
+-- Resume ATS Checker — MySQL Schema
 -- Database: resume  (already exists in your XAMPP)
 -- 
 -- HOW TO IMPORT:
@@ -63,9 +63,54 @@ CREATE TABLE IF NOT EXISTS `results` (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ── 4. Job Applications Table ──────────────────────────────
+CREATE TABLE IF NOT EXISTS `job_applications` (
+  `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id`      INT UNSIGNED NOT NULL,
+  `role_title`   VARCHAR(120) NOT NULL,
+  `company`      VARCHAR(120) NOT NULL,
+  `location`     VARCHAR(120) NOT NULL DEFAULT '',
+  `status`       VARCHAR(20)  NOT NULL DEFAULT 'planned',
+  `applied_date` DATE                  DEFAULT NULL,
+  `notes`        TEXT         NOT NULL,
+  `created_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_job_applications_user` (`user_id`),
+  CONSTRAINT `fk_job_applications_user`
+    FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── 5. First-login Onboarding State ────────────────────────
+CREATE TABLE IF NOT EXISTS `user_onboarding` (
+  `user_id`      INT UNSIGNED NOT NULL,
+  `completed_at` DATETIME              DEFAULT NULL,
+  `updated_at`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`),
+  CONSTRAINT `fk_user_onboarding_user`
+    FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── 6. Revoked Access Tokens ───────────────────────────────
+CREATE TABLE IF NOT EXISTS `revoked_tokens` (
+  `jti`        VARCHAR(36) NOT NULL,
+  `expires_at` DATETIME    NOT NULL,
+  `revoked_at` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`jti`),
+  KEY `idx_revoked_tokens_expiry` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ── Verify tables created ────────────────────────────────────
 SELECT 'users table'   AS created FROM information_schema.tables WHERE table_schema='resume' AND table_name='users'
 UNION
 SELECT 'resumes table' AS created FROM information_schema.tables WHERE table_schema='resume' AND table_name='resumes'
 UNION
-SELECT 'results table' AS created FROM information_schema.tables WHERE table_schema='resume' AND table_name='results';
+SELECT 'results table' AS created FROM information_schema.tables WHERE table_schema='resume' AND table_name='results'
+UNION
+SELECT 'job applications table' AS created FROM information_schema.tables WHERE table_schema='resume' AND table_name='job_applications'
+UNION
+SELECT 'onboarding table' AS created FROM information_schema.tables WHERE table_schema='resume' AND table_name='user_onboarding'
+UNION
+SELECT 'revoked tokens table' AS created FROM information_schema.tables WHERE table_schema='resume' AND table_name='revoked_tokens';

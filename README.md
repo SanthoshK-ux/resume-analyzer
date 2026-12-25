@@ -1,4 +1,4 @@
-# 🧠 AI Resume Analyzer
+# Resume ATS Checker & Interview Preparation
 
 A full-stack AI-powered resume analysis tool that scores your resume, matches it against job descriptions, extracts skills, generates interview questions, and provides detailed AI feedback — all in one place.
 
@@ -11,9 +11,16 @@ A full-stack AI-powered resume analysis tool that scores your resume, matches it
 - **Skill Gap Analysis** — Matched vs missing skills with learning recommendations
 - **AI Feedback** — Structured feedback via Google Gemini / OpenAI (rule-based fallback)
 - **Interview Questions** — AI-generated questions tailored to your resume
+- **Interview Practice** — Write private answer notes and use a timed practice session
+- **Job Application Tracker** — Track roles, companies, stages, dates, locations, and notes
+- **Live Remote Job Matches** — Match resume skills to current remote listings, filter by preferred location, view company/location and posting date, and save roles to the tracker
+- **First-login Welcome** — A one-time guided introduction to the career workspace
 - **PDF Report** — Download a full analysis report as PDF
-- **Analysis History** — View past analyses from the dashboard
+- **Analysis History** — View per-account past analyses from the dashboard
 - **Charts** — Doughnut, bar, and radar charts for visual breakdown
+- **Session Security** — HttpOnly JWT cookies, CSRF checks, logout revocation, and auth rate limits
+
+Live remote listings are sourced from [Remote OK](https://remoteok.com/), with a direct link and source attribution on every listing. The feed is remote-only; location filtering can include roles marked remote or worldwide, so confirm country eligibility and vacancy status on the provider's listing.
 
 ---
 
@@ -74,8 +81,11 @@ cp .env.example .env
 Edit `backend/.env` with your values:
 
 ```env
-SECRET_KEY=your-secret-key-here
-JWT_SECRET_KEY=your-jwt-secret-here
+SECRET_KEY=generate-a-random-secret
+JWT_SECRET_KEY=generate-a-different-random-secret
+APP_ENV=development
+FLASK_DEBUG=True
+RATELIMIT_STORAGE_URI=memory://
 
 MYSQL_HOST=localhost
 MYSQL_PORT=3306
@@ -136,6 +146,9 @@ AI-Resume-Analyzer/
 |---|---|---|
 | `SECRET_KEY` | Flask secret key | — |
 | `JWT_SECRET_KEY` | JWT signing key | — |
+| `APP_ENV` | Set to `production` to enable production cookie and secret requirements | `development` |
+| `RATELIMIT_STORAGE_URI` | Rate-limit store; use shared Redis for production | `memory://` (development only) |
+| `CORS_ORIGINS` | Comma-separated trusted origins for cross-origin API clients | *(same-origin only)* |
 | `MYSQL_HOST` | MySQL host | `localhost` |
 | `MYSQL_PORT` | MySQL port | `3306` |
 | `MYSQL_USER` | MySQL username | `root` |
@@ -145,6 +158,12 @@ AI-Resume-Analyzer/
 | `GEMINI_API_KEY` | Google Gemini API key | — |
 | `OPENAI_API_KEY` | OpenAI API key (optional) | — |
 | `SENTENCE_MODEL` | Sentence transformer model | `all-MiniLM-L6-v2` |
+
+Production requires unique `SECRET_KEY` and `JWT_SECRET_KEY` values and a shared Redis URL in
+`RATELIMIT_STORAGE_URI`; startup intentionally fails if the rate limiter would fall back to
+per-process memory. Keep the frontend and API on the same origin when possible. Authenticated
+browser sessions use HttpOnly cookies with CSRF protection; do not expose the app over plain HTTP
+in production.
 
 ---
 

@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AI Resume Analyzer — Land Your Dream Job</title>
+  <title>RAC | Resume Analyzer & Career Prep</title>
   <link rel="stylesheet" href="css/style.css"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="js/theme.js"></script>
 </head>
 <body>
 
@@ -14,16 +15,19 @@
 <nav class="navbar" id="navbar">
   <div class="nav-container">
     <a class="nav-brand" href="/">
-      <div class="brand-icon"><i class="fas fa-brain"></i></div>
-      <span>ResumeAI</span>
+      <div class="brand-icon"><i class="fas fa-file-alt"></i></div>
+      <span>RAC | Resume Analyzer</span>
     </a>
     <div class="nav-links" id="navLinks">
       <a href="#features">Features</a>
       <a href="#how-it-works">How It Works</a>
-      <a href="#testimonials">Reviews</a>
+      <a href="#preparation">Why it helps</a>
       <div class="nav-cta">
         <a href="/login" class="btn-outline">Login</a>
         <a href="/login#signup" class="btn-solid">Get Started Free</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false">
+          <i class="fas fa-moon" aria-hidden="true"></i><span>Dark theme</span>
+        </button>
       </div>
     </div>
     <button class="hamburger" id="hamburger" onclick="toggleMenu()">
@@ -43,31 +47,30 @@
   <div class="hero-container">
     <div class="hero-content" data-aos="fade-up">
       <div class="hero-badge">
-        <i class="fas fa-bolt"></i> AI-Powered Resume Intelligence
+        <i class="fas fa-clipboard-check"></i> Resume Scoring & Interview Prep
       </div>
       <h1>
-        Get Your Resume<br/>
-        <span class="gradient-text">ATS-Ready</span> in<br/>
-        Under 60 Seconds
+        <span class="rac-mark" aria-label="RAC">RAC</span>
+        <span class="rac-tagline">Resume Analyzer<br/><span class="gradient-text">&amp; Career Prep</span></span>
       </h1>
       <p class="hero-desc">
-        Upload your resume, paste any job description, and our AI instantly scores, analyses, and gives you a
-        personalised roadmap to land more interviews.
+        Check your resume against ATS criteria, compare it with a job description, find skill gaps, and prepare
+        for interviews from one dashboard.
       </p>
       <div class="hero-actions">
         <a href="/login#signup" class="btn-hero-primary">
-          <i class="fas fa-rocket"></i> Analyse My Resume Free
+          <i class="fas fa-file-upload"></i> Check My Resume
         </a>
         <a href="#how-it-works" class="btn-hero-secondary">
-          <i class="fas fa-play-circle"></i> See How It Works
+          <i class="fas fa-list-check"></i> Explore Features
         </a>
       </div>
       <div class="hero-stats">
-        <div class="stat"><span class="stat-num">50K+</span><span class="stat-label">Resumes Analysed</span></div>
+        <div class="stat"><span class="stat-num">6</span><span class="stat-label">ATS criteria</span></div>
         <div class="stat-divider"></div>
-        <div class="stat"><span class="stat-num">87%</span><span class="stat-label">Interview Rate Boost</span></div>
+        <div class="stat"><span class="stat-num">PDF + DOCX</span><span class="stat-label">Resume formats</span></div>
         <div class="stat-divider"></div>
-        <div class="stat"><span class="stat-num">4.9★</span><span class="stat-label">User Rating</span></div>
+        <div class="stat"><span class="stat-num">5 MB</span><span class="stat-label">Upload limit</span></div>
       </div>
     </div>
     <div class="hero-visual" data-aos="fade-left">
@@ -83,14 +86,14 @@
         <div class="mockup-body">
           <div class="score-ring-wrap">
             <svg class="score-ring" viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(108,99,255,0.15)" stroke-width="8"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--primary-soft)" stroke-width="8"/>
               <circle cx="60" cy="60" r="50" fill="none" stroke="url(#grad)" stroke-width="8"
                       stroke-dasharray="264" stroke-dashoffset="34" stroke-linecap="round"
                       transform="rotate(-90 60 60)"/>
               <defs>
                 <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" style="stop-color:#6c63ff"/>
-                  <stop offset="100%" style="stop-color:#ff6584"/>
+                  <stop offset="0%" style="stop-color:var(--primary)"/>
+                  <stop offset="100%" style="stop-color:var(--primary)"/>
                 </linearGradient>
               </defs>
             </svg>
@@ -116,17 +119,17 @@
       </div>
       <div class="floating-card fc1">
         <i class="fas fa-check-circle"></i>
-        <span>Interview Ready!</span>
+        <span>Interview Preparation</span>
       </div>
       <div class="floating-card fc2">
         <i class="fas fa-star"></i>
-        <span>Top 10% Match</span>
+        <span>ATS Score & Skills</span>
       </div>
     </div>
   </div>
   <div class="hero-wave">
     <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
-      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#0f0e17"/>
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="var(--bg2)"/>
     </svg>
   </div>
 </section>
@@ -137,7 +140,7 @@
     <div class="section-header">
       <span class="section-badge">Features</span>
       <h2>Everything You Need to <span class="gradient-text">Land the Job</span></h2>
-      <p>Powered by cutting-edge AI and NLP to give you the most accurate resume feedback available.</p>
+      <p>Practical tools for reviewing your resume and preparing for your next interview.</p>
     </div>
     <div class="features-grid">
       <div class="feature-card" data-delay="0">
@@ -152,7 +155,7 @@
       <div class="feature-card" data-delay="100">
         <div class="feature-icon blue"><i class="fas fa-crosshairs"></i></div>
         <h3>Job Match Analysis</h3>
-        <p>Semantic AI compares your resume to any job description and shows exact match percentage.</p>
+        <p>Compare your resume with a job description and review the estimated match score.</p>
         <div class="feature-match">
           <span class="match-pct">92%</span>
           <span class="match-label">Match</span>
@@ -171,17 +174,27 @@
       <div class="feature-card" data-delay="300">
         <div class="feature-icon orange"><i class="fas fa-comments"></i></div>
         <h3>Interview Question Generator</h3>
-        <p>Get 10+ AI-generated interview questions tailored specifically to your resume and role.</p>
+        <p>Practice with questions based on your resume and, when provided, the target role.</p>
       </div>
       <div class="feature-card" data-delay="400">
         <div class="feature-icon pink"><i class="fas fa-robot"></i></div>
         <h3>AI Feedback (Gemini)</h3>
-        <p>Detailed, actionable feedback from Google Gemini AI to improve every section of your resume.</p>
+        <p>Review strengths, improvement areas, formatting suggestions, and practical next steps.</p>
       </div>
       <div class="feature-card" data-delay="500">
         <div class="feature-icon teal"><i class="fas fa-file-download"></i></div>
         <h3>PDF Report Download</h3>
         <p>Download a beautiful, comprehensive analysis report as PDF to share with mentors or career coaches.</p>
+      </div>
+      <div class="feature-card" data-delay="600">
+        <div class="feature-icon blue"><i class="fas fa-clock-rotate-left"></i></div>
+        <h3>Analysis History & Charts</h3>
+        <p>Review previous analyses and explore score, skill, and ATS criteria breakdowns in the dashboard.</p>
+      </div>
+      <div class="feature-card" data-delay="700">
+        <div class="feature-icon green"><i class="fas fa-briefcase"></i></div>
+        <h3>Job Application Tracker</h3>
+        <p>Organize target roles, application stages, dates, locations, and follow-up notes in your account.</p>
       </div>
     </div>
   </div>
@@ -219,8 +232,8 @@
             <div class="step-icon"><i class="fas fa-cogs"></i></div>
             <div class="step-num">03</div>
           </div>
-          <h3>AI Analysis</h3>
-          <p>Our AI engine analyses your resume in under 30 seconds.</p>
+          <h3>Resume Analysis</h3>
+          <p>Get an ATS score, job match, skill gaps, and interview questions.</p>
         </div>
         <div class="step-item">
           <div class="step-icon-wrap">
@@ -236,27 +249,27 @@
 </section>
 
 <!-- ── TESTIMONIALS ── -->
-<section class="testimonials" id="testimonials">
+<section class="testimonials" id="preparation">
   <div class="section-container">
     <div class="section-header">
-      <span class="section-badge">Reviews</span>
-      <h2>Loved by <span class="gradient-text">Job Seekers</span></h2>
+      <span class="section-badge">Your preparation workspace</span>
+      <h2>From resume review to <span class="gradient-text">interview prep</span></h2>
     </div>
     <div class="testimonials-grid">
       <div class="testimonial-card">
-        <div class="stars">★★★★★</div>
-        <p>"Got my ATS score from 54 to 89 in two iterations. Landed interviews at 3 companies the same week!"</p>
-        <div class="reviewer"><div class="avatar">P</div><div><strong>Priya S.</strong><span>Software Engineer</span></div></div>
+        <div class="feature-icon blue"><i class="fas fa-chart-column"></i></div>
+        <h3>Understand your score</h3>
+        <p>See how contact details, sections, keywords, formatting, action verbs, and achievements contribute to your ATS score.</p>
       </div>
       <div class="testimonial-card featured">
-        <div class="stars">★★★★★</div>
-        <p>"The skill gap analysis was eye-opening. I knew exactly what to learn to get the job. Incredible tool!"</p>
-        <div class="reviewer"><div class="avatar">R</div><div><strong>Rahul M.</strong><span>Data Scientist</span></div></div>
+        <div class="feature-icon green"><i class="fas fa-bullseye"></i></div>
+        <h3>Tailor for a role</h3>
+        <p>Compare your resume with a job description, identify matched and missing skills, and get learning recommendations.</p>
       </div>
       <div class="testimonial-card">
-        <div class="stars">★★★★★</div>
-        <p>"Interview questions generated by AI were spot on — 4 out of 10 questions came up in my actual interview!"</p>
-        <div class="reviewer"><div class="avatar">A</div><div><strong>Arun K.</strong><span>ML Engineer</span></div></div>
+        <div class="feature-icon orange"><i class="fas fa-comments"></i></div>
+        <h3>Prepare for interviews</h3>
+        <p>Generate practice questions, review feedback, save analysis history, and download a report for each result.</p>
       </div>
     </div>
   </div>
@@ -269,7 +282,7 @@
   </div>
   <div class="cta-content">
     <h2>Ready to Land Your Dream Job?</h2>
-    <p>Join thousands of job seekers who boosted their interview rate with AI Resume Analyzer.</p>
+    <p>Start with your resume and prepare for the next step in your job search.</p>
     <a href="/login#signup" class="btn-hero-primary">
       <i class="fas fa-rocket"></i> Start for Free — No Credit Card
     </a>
@@ -281,15 +294,15 @@
   <div class="footer-container">
     <div class="footer-brand">
       <div class="nav-brand">
-        <div class="brand-icon"><i class="fas fa-brain"></i></div>
-        <span>ResumeAI</span>
+        <div class="brand-icon"><i class="fas fa-file-alt"></i></div>
+        <span>RAC | Resume Analyzer</span>
       </div>
-      <p>AI-powered resume analysis to help you land more interviews.</p>
+      <p>Resume scoring, job matching, skill insights, and interview preparation in one place.</p>
     </div>
     <div class="footer-links">
       <h4>Product</h4>
       <a href="#features">Features</a>
-      <a href="#how-it-works">How It Works</a>
+      <a href="#preparation">Interview Preparation</a>
       <a href="/login">Login</a>
       <a href="/login#signup">Sign Up</a>
     </div>
@@ -302,7 +315,7 @@
     </div>
   </div>
   <div class="footer-bottom">
-    <p>&copy; 2025 ResumeAI. Built with <i class="fas fa-heart"></i> using AI & NLP.</p>
+    <p>&copy; 2026 Resume ATS Checker.</p>
   </div>
 </footer>
 

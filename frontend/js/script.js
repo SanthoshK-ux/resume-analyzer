@@ -25,20 +25,41 @@ function switchTab(tab) {
     signupForm.classList.add('hidden');
     loginTab.classList.add('active');
     signupTab.classList.remove('active');
+    loginTab.setAttribute('aria-selected', 'true');
+    signupTab.setAttribute('aria-selected', 'false');
+    loginTab.setAttribute('tabindex', '0');
+    signupTab.setAttribute('tabindex', '-1');
   } else {
     signupForm.classList.remove('hidden');
     loginForm.classList.add('hidden');
     signupTab.classList.add('active');
     loginTab.classList.remove('active');
+    signupTab.setAttribute('aria-selected', 'true');
+    loginTab.setAttribute('aria-selected', 'false');
+    signupTab.setAttribute('tabindex', '0');
+    loginTab.setAttribute('tabindex', '-1');
   }
 }
+
+document.querySelectorAll('[role="tab"]').forEach(tab => {
+  tab.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const nextTab = tab.id === 'loginTab' ? 'signupTab' : 'loginTab';
+    const next = document.getElementById(nextTab);
+    switchTab(nextTab === 'loginTab' ? 'login' : 'signup');
+    next?.focus();
+  });
+});
 
 /* ── Toggle password visibility ── */
 function togglePw(id, btn) {
   const el = document.getElementById(id);
   if (!el) return;
   el.type = el.type === 'password' ? 'text' : 'password';
-  btn.querySelector('i').className = el.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+  btn.setAttribute('aria-label', el.type === 'password' ? 'Show password' : 'Hide password');
+  const icon = btn.querySelector('i');
+  if (icon) icon.className = el.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
 }
 
 /* ── Show auth message ── */
@@ -78,14 +99,13 @@ async function handleLogin(e) {
   try {
     const res  = await fetch(`${API}/auth/login`, {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     });
     const data = await res.json();
     if (res.ok) {
-      localStorage.setItem('token',     data.token);
-      localStorage.setItem('userName',  data.name);
-      localStorage.setItem('userEmail', data.email);
+      localStorage.removeItem('token');
       showAuthMsg('loginMsg', '✓ Login successful! Redirecting...', 'success');
       setTimeout(() => window.location.href = '/dashboard', 1000);
     } else {
@@ -110,13 +130,16 @@ async function handleSignup(e) {
     return showAuthMsg('signupMsg', 'Please fill in all fields.', 'error');
   if (password !== confirm)
     return showAuthMsg('signupMsg', 'Passwords do not match.', 'error');
-  if (password.length < 6)
-    return showAuthMsg('signupMsg', 'Password must be at least 6 characters.', 'error');
+  if (password.length < 12)
+    return showAuthMsg('signupMsg', 'Password must be at least 12 characters.', 'error');
+  if (new TextEncoder().encode(password).length > 72)
+    return showAuthMsg('signupMsg', 'Password must be no more than 72 UTF-8 bytes.', 'error');
 
   setBtnLoading('signupBtn', true);
   try {
     const res  = await fetch(`${API}/auth/signup`, {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, password })
     });
@@ -141,11 +164,11 @@ document.addEventListener('DOMContentLoaded', () => {
     pw.addEventListener('input', () => {
       const v = pw.value;
       let s = 0;
-      if (v.length >= 6) s++;
+      if (v.length >= 12) s++;
       if (/[A-Z]/.test(v)) s++;
       if (/[0-9]/.test(v)) s++;
       if (/[^A-Za-z0-9]/.test(v)) s++;
-      const colors = ['', '#f87171','#facc15','#4ade80','#6c63ff'];
+      const colors = ['', '#f87171','#facc15','#4ade80','var(--primary)'];
       const widths = ['0%','25%','50%','75%','100%'];
       bar.style.background = colors[s] || '';
       bar.style.width = widths[s];
@@ -156,8 +179,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (window.location.hash === '#signup') switchTab('signup');
 
   /* Redirect logic */
-  const token  = localStorage.getItem('token');
   const path   = window.location.pathname;
-  if (token  && (path === '/login' || path === '/'))  window.location.href = '/dashboard';
-  if (!token && path === '/dashboard') window.location.href = '/login';
+  localStorage.removeItem('token');
+  if (path === '/login' || path === '/') {
+    fetch('/api/auth/profile', { credentials: 'same-origin' })
+      .then(response => {
+        if (response.ok) window.location.replace('/dashboard');
+      })
+      .catch(error => console.error('Unable to verify the existing session.', error));
+  }
 });
